@@ -51,7 +51,7 @@ const cardsData = [
   { name: 'arix.pk', url: 'https://arix.pk', title: 'Arix', img: '/anim-arix.webp', isLive: true },
   { name: 'kazzola-web.vercel.app', url: 'https://kazzola-web.vercel.app/', title: 'Kazzola', img: '/anim-kazzola.webp', isLive: true },
   { name: 'accountgene.vercel.app', url: 'https://accountgene.vercel.app/', title: 'AccountGene', img: '/anim-accountgene.png', isLive: true },
-  { name: 'arix.pk/arbots', url: 'https://arix.pk/arbots', title: 'Arbots X', img: '/anim-arbots.webp', isLive: true },
+  { name: 'arix.pk/arbots', url: 'https://arix.pk/arbots', title: 'ARbots', img: '/anim-arbots.webp', isLive: true },
   { name: 'techlo.store', url: 'https://techlo.store', title: 'Techlo', img: '/anim-techlo.png', isLive: false }
 ];
 
@@ -1044,7 +1044,7 @@ export default function SolutionsPage() {
               <span className="font-bold text-brand-blue uppercase tracking-widest block mb-4">PARENT ENTITY</span>
               <ul className="space-y-2 text-slate-600">
                 <li><a href="https://arix.pk" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-600 transition-colors">ARIX Core ↗</a></li>
-                <li><a href="https://arix.pk/arbots" target="_blank" rel="noopener noreferrer" className="hover:text-brand-blue transition-colors">Arbots X ↗</a></li>
+                <li><a href="https://arix.pk/arbots" target="_blank" rel="noopener noreferrer" className="hover:text-brand-blue transition-colors">ARbots ↗</a></li>
               </ul>
             </div>
 

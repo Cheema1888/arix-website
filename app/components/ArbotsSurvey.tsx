@@ -1,29 +1,7 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
-
-const questions = {
-  profile: ["Adult child caring for elderly parent", "Living with elderly family", "Senior citizen (60+)", "Professional caregiver or nurse", "Healthcare / medical professional", "Other"],
-  price: ["Below PKR 10,000", "PKR 10,000 to 14,999", "PKR 15,000 to 19,999", "PKR 20,000 to 24,999", "PKR 25,000 or above", "I would not buy it"],
-  languages: ["English", "Urdu", "Urdu English mixed", "Punjabi", "Pashto", "Other"],
-  features: [
-    "24/7 Vision based fall detection",
-    "Offline medication reminders",
-    "Physical red emergency SOS button",
-    "Spoken check in (“Are you alright?”)",
-    "Simultaneous family emergency call ring",
-    "One way video caregiver room monitor",
-    "Voice clinical routine setup in mobile app",
-    "Empathetic cognitive daily conversations",
-    "Local hardware privacy protection",
-    "Zero compulsory monthly subscription",
-  ],
-  power: ["Continuous plug in (stationary bedside or desk)", "Rechargeable battery", "Both options should be available", "No preference"],
-  subscription: ["Much more likely", "Slightly more likely", "No difference", "Not sure"],
-  premium: ["Nothing, prefer one time purchase", "Below PKR 500", "PKR 500 to 999", "PKR 1,000 to 1,999", "PKR 2,000 or above"],
-  purchaseFor: ["My elderly mother or father", "Grandparent or elderly relative", "Myself for independent living", "A patient or client in care", "As a gift for family", "I would not purchase it"],
-  concerns: ["False alarm frequency", "Camera privacy in the room", "Elderly parent resistance to technology", "Internet or home connection unreliability", "Voice recognition with elderly speech or accents", "Hardware durability", "Price and affordability"],
-};
+import { MAX_FEATURES, surveyOptions as questions } from "../lib/arbots-survey";
 
 type SurveyState = {
   profile: string; profileOther: string; interest: string; price: string;
@@ -57,7 +35,7 @@ export function ArbotsSurvey() {
 
   const validStep = () => {
     if (step === 0) return Boolean(answers.profile && answers.interest && answers.purchaseFor && (answers.profile !== "Other" || answers.profileOther.trim()));
-    if (step === 1) return Boolean(answers.languages.length && answers.features.length && answers.features.length <= 3 && answers.powerPreference && (!answers.languages.includes("Other") || answers.languageOther.trim()));
+    if (step === 1) return Boolean(answers.languages.length && answers.features.length && answers.features.length <= MAX_FEATURES && answers.powerPreference && (!answers.languages.includes("Other") || answers.languageOther.trim()));
     return Boolean(answers.price && answers.subscriptionImpact && answers.premiumPrice && answers.concerns.length);
   };
 
@@ -75,13 +53,13 @@ export function ArbotsSurvey() {
       const response = await fetch("/api/arbots/survey", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...answers, website: form.get("website") }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "We could not save your response.");
-      setStatus("success"); setMessage("Thank you. Your response is now part of the VBot research.");
+      setStatus("success"); setMessage("Your answers are saved. They go straight to the engineers building VBot.");
     } catch (error) {
       setStatus("error"); setMessage(error instanceof Error ? error.message : "We could not save your response.");
     }
   }
 
-  if (status === "success") return <div className="arbots-survey-card arbots-survey-success"><span>✓</span><p className="arbots-index">Response saved</p><h3>You helped shape VBot.</h3><p>{message}</p></div>;
+  if (status === "success") return <div className="arbots-survey-card arbots-survey-success"><h3>Thank you.</h3><p>{message}</p></div>;
 
   return (
     <form className="arbots-survey-card" onSubmit={submit}>
@@ -89,30 +67,30 @@ export function ArbotsSurvey() {
       <div className="arbots-survey-progress"><span>Step {step + 1} of 3</span><i><b style={{ width: `${progress}%` }} /></i></div>
 
       {step === 0 && <div className="arbots-survey-step">
-        <fieldset><legend><small>01</small> Which option best describes you?</legend><RadioGroup name="profile" value={answers.profile} options={questions.profile} onChange={setOne} />{answers.profile === "Other" && <input className="arbots-other-input" value={answers.profileOther} onChange={event => setOne("profileOther", event.target.value)} placeholder="Please specify" aria-label="Other description" />}</fieldset>
-        <fieldset><legend><small>02</small> How interested would you be in an ambient elder care companion robot for your family?</legend><div className="arbots-scale" aria-label="Interest from 1 to 5">{[1,2,3,4,5].map(number => <label className={answers.interest === String(number) ? "is-selected" : ""} key={number}><input type="radio" name="interest" value={number} checked={answers.interest === String(number)} onChange={() => setOne("interest", String(number))} /><span>{number}</span></label>)}</div><div className="arbots-scale-labels"><span>Not interested</span><span>Very interested</span></div></fieldset>
-        <fieldset><legend><small>03</small> Who would you most likely purchase it for?</legend><RadioGroup name="purchaseFor" value={answers.purchaseFor} options={questions.purchaseFor} onChange={setOne} /></fieldset>
+        <fieldset><legend>Which describes you best?</legend><RadioGroup name="profile" value={answers.profile} options={questions.profile} onChange={setOne} />{answers.profile === "Other" && <input className="arbots-other-input" value={answers.profileOther} onChange={event => setOne("profileOther", event.target.value)} placeholder="Please specify" aria-label="Other description" />}</fieldset>
+        <fieldset><legend>How interested would you be in VBot for your family?</legend><div className="arbots-scale" aria-label="Interest from 1 to 5">{[1,2,3,4,5].map(number => <label className={answers.interest === String(number) ? "is-selected" : ""} key={number}><input type="radio" name="interest" value={number} checked={answers.interest === String(number)} onChange={() => setOne("interest", String(number))} /><span>{number}</span></label>)}</div><div className="arbots-scale-labels"><span>Not interested</span><span>Very interested</span></div></fieldset>
+        <fieldset><legend>Who would you buy it for?</legend><RadioGroup name="purchaseFor" value={answers.purchaseFor} options={questions.purchaseFor} onChange={setOne} /></fieldset>
       </div>}
 
       {step === 1 && <div className="arbots-survey-step">
-        <fieldset><legend><small>04</small> Which language should the companion support?</legend><CheckboxGroup name="languages" values={answers.languages} options={questions.languages} onChange={setMany} />{answers.languages.includes("Other") && <input className="arbots-other-input" value={answers.languageOther} onChange={event => setOne("languageOther", event.target.value)} placeholder="Please specify" aria-label="Other language" />}</fieldset>
-        <fieldset><legend><small>05</small> Which three features would be most important to you?</legend><p className="arbots-question-note">Choose up to three · {answers.features.length}/3 selected</p><CheckboxGroup name="features" values={answers.features} options={questions.features} limit={3} onChange={setMany} /></fieldset>
-        <fieldset><legend><small>06</small> Would you prefer a cheaper plug-in version or a rechargeable version?</legend><RadioGroup name="powerPreference" value={answers.powerPreference} options={questions.power} onChange={setOne} /></fieldset>
+        <fieldset><legend>Which languages should VBot speak?</legend><CheckboxGroup name="languages" values={answers.languages} options={questions.languages} onChange={setMany} />{answers.languages.includes("Other") && <input className="arbots-other-input" value={answers.languageOther} onChange={event => setOne("languageOther", event.target.value)} placeholder="Please specify" aria-label="Other language" />}</fieldset>
+        <fieldset><legend>Which three things matter most to you?</legend><p className="arbots-question-note">Choose up to three. {answers.features.length} of {MAX_FEATURES} chosen</p><CheckboxGroup name="features" values={answers.features} options={questions.features} limit={MAX_FEATURES} onChange={setMany} /></fieldset>
+        <fieldset><legend>Should VBot stay plugged in or run on a battery?</legend><RadioGroup name="powerPreference" value={answers.powerPreference} options={questions.powerPreference} onChange={setOne} /></fieldset>
       </div>}
 
       {step === 2 && <div className="arbots-survey-step">
-        <fieldset><legend><small>07</small> What price would you consider reasonable for the basic version?</legend><RadioGroup name="price" value={answers.price} options={questions.price} onChange={setOne} /></fieldset>
-        <fieldset><legend><small>08</small> Would having no compulsory monthly subscription make you more likely to purchase?</legend><RadioGroup name="subscriptionImpact" value={answers.subscriptionImpact} options={questions.subscription} onChange={setOne} /></fieldset>
-        <fieldset><legend><small>09</small> How much would you pay monthly for optional premium AI features?</legend><RadioGroup name="premiumPrice" value={answers.premiumPrice} options={questions.premium} onChange={setOne} /></fieldset>
-        <fieldset><legend><small>10</small> What would be your biggest concern about this product?</legend><CheckboxGroup name="concerns" values={answers.concerns} options={questions.concerns} onChange={setMany} /></fieldset>
+        <fieldset><legend>What is a fair price for VBot with a room camera?</legend><RadioGroup name="price" value={answers.price} options={questions.price} onChange={setOne} /></fieldset>
+        <fieldset><legend>Would you be more likely to buy it if there were no monthly plan?</legend><RadioGroup name="subscriptionImpact" value={answers.subscriptionImpact} options={questions.subscriptionImpact} onChange={setOne} /></fieldset>
+        <fieldset><legend>What would you pay each month for conversation, fall checks, alerts and calls?</legend><RadioGroup name="premiumPrice" value={answers.premiumPrice} options={questions.premiumPrice} onChange={setOne} /></fieldset>
+        <fieldset><legend>What worries you about it?</legend><CheckboxGroup name="concerns" values={answers.concerns} options={questions.concerns} onChange={setMany} /></fieldset>
       </div>}
 
       {message && <p className={status === "error" ? "arbots-form-message is-error" : "arbots-form-message"} role="alert">{message}</p>}
       <div className="arbots-survey-actions">
         {step > 0 && <button type="button" className="arbots-survey-back" onClick={() => { setMessage(""); setStep(current => current - 1); }}>Back</button>}
-        {step < 2 ? <button type="button" className="arbots-survey-next" onClick={next}>Continue <span>→</span></button> : <button type="submit" className="arbots-survey-next" disabled={status === "sending"}>{status === "sending" ? "Saving…" : "Submit response"} <span>↗</span></button>}
+        {step < 2 ? <button type="button" className="arbots-survey-next" onClick={next}>Continue</button> : <button type="submit" className="arbots-survey-next" disabled={status === "sending"}>{status === "sending" ? "Saving…" : "Send answers"}</button>}
       </div>
-      <p className="arbots-privacy-note">Anonymous product research. We store only the answers above: no name, email, phone number, or advertising profile.</p>
+      <p className="arbots-privacy-note">We store only the answers above. No name, email or phone number.</p>
     </form>
   );
 }

@@ -1,19 +1,8 @@
 import { NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
+import { MAX_FEATURES, surveyOptions as allowed } from "../../../lib/arbots-survey";
 
 export const runtime = "nodejs";
-
-const allowed = {
-  profile: ["School student", "University student", "Working professional", "Business owner", "Parent", "Other"],
-  price: ["Below PKR 5,000", "PKR 5,000–7,499", "PKR 7,500–9,999", "PKR 10,000–14,999", "PKR 15,000–19,999", "PKR 20,000 or above", "I would not buy it"],
-  languages: ["English", "Urdu", "Urdu-English mixed conversation", "Punjabi", "Pashto", "Other"],
-  features: ["Voice-to-voice conversation", "“Hey Chotu” wake word", "Personal memory", "Reminders and alarms", "Animated face and expressions", "Customizable outer shells", "Study help", "Offline operation", "Local/private AI processing", "Phone application", "Head movement", "Smart-home control"],
-  powerPreference: ["Plug-in only at a lower price", "Rechargeable battery at a higher price", "Both options should be available", "No preference"],
-  subscriptionImpact: ["Much more likely", "Slightly more likely", "No difference", "Not sure"],
-  premiumPrice: ["Nothing", "Below PKR 250", "PKR 250–499", "PKR 500–999", "PKR 1,000 or above"],
-  purchaseFor: ["Myself", "A student", "A child", "A parent or elderly relative", "A friend or partner", "As a gift", "I would not purchase it"],
-  concerns: ["Price", "Privacy", "Voice-recognition accuracy", "Slow AI responses", "Needing a computer or phone nearby", "Battery life", "Internet dependency", "Audio quality", "Durability", "Product becoming boring after some time"],
-};
 
 type Payload = Record<string, unknown>;
 
@@ -41,7 +30,7 @@ export async function POST(request: Request) {
   const profile = one(payload, "profile");
   const price = one(payload, "price");
   const languages = many(payload, "languages");
-  const features = many(payload, "features", 3);
+  const features = many(payload, "features", MAX_FEATURES);
   const powerPreference = one(payload, "powerPreference");
   const subscriptionImpact = one(payload, "subscriptionImpact");
   const premiumPrice = one(payload, "premiumPrice");

@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Sub-companies",
-  description: "Why a bootstrapped physical AI robotics company creates focused ventures: exploring VBot and Axolutions.",
+  description: "Why a bootstrapped physical AI robotics company creates focused ventures: exploring ARbots and Axolutions.",
 };
 
 export default function SubCompaniesPage() {
@@ -29,10 +29,10 @@ export default function SubCompaniesPage() {
         <div className="statement-copy">
           <h2>
             Hardware takes capital.<br />
-            <span>We fund our mission ourselves.</span>
+            <span>Our ventures help fund it.</span>
           </h2>
           <p>
-            ARIX is a bootstrapped robotics company building physical AI for precision agriculture. Developing custom airborne hardware, autonomous flight control, and field tested computer vision requires serious resources. Rather than relying on early outside investment or compromising our autonomy, we build focused commercial sub companies that generate revenue and directly fund our core research. Each venture applies our engineering capabilities to immediate market needs, allowing us to stay self funded, independent, and committed to long term breakthroughs in the field.
+            ARIX is a bootstrapped robotics company building physical AI for precision agriculture. Developing custom airborne hardware, autonomous flight control, and field tested computer vision requires serious resources. So we build focused companies around what our engineers already do well. Each one meets a real need today, and its revenue supports our core research. We also welcome investors and partners who want to build with us.
           </p>
         </div>
       </section>
@@ -50,21 +50,21 @@ export default function SubCompaniesPage() {
         </div>
 
         <div className="venture-grid">
-          {/* VBot Card */}
+          {/* ARbots Card */}
           <article className="venture-card">
             <div>
               <div className="venture-card-tag">
                 <span><i /> Venture 01</span>
-                <strong>Assistive &amp; Elder Care Robotics</strong>
+                <strong>Home care for an aging world</strong>
               </div>
-              <h3>VBot</h3>
+              <h3>ARbots</h3>
               <p className="venture-desc">
-                Intelligent stationary elder care companion robot combining 24/7 vision based fall verification, offline medication scheduling, and ambient family telepresence.
+                The home care platform for an aging world. VBot, an AI companion, sits at the center, care devices connect around it, and one family app keeps relatives close from anywhere.
               </p>
             </div>
             <div>
               <Link className="button button-primary" href="/arbots">
-                Explore VBot <span>↗</span>
+                Explore ARbots <span>↗</span>
               </Link>
             </div>
           </article>
